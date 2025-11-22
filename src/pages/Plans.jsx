@@ -1,7 +1,19 @@
 import React, { useState } from 'react';
-import { Check, Edit, Save, X, Loader2, Plus, Trash2 } from 'lucide-react';
+import { 
+  Check, 
+  Edit, 
+  Save, 
+  X, 
+  Loader2, 
+  Plus, 
+  Trash2, 
+  Shield, 
+  Zap, 
+  Globe,
+  CheckCircle2
+} from 'lucide-react';
 
-// ADDED the mock data directly into this file
+// --- MOCK DATA ---
 const mockPlansData = [
   {
     id: 1,
@@ -12,7 +24,9 @@ const mockPlansData = [
       '10 Backtests per day',
       '1 Live Paper Strategy',
       'Community Support',
+      'Standard Data Feed',
     ],
+    icon: Shield
   },
   {
     id: 2,
@@ -25,7 +39,10 @@ const mockPlansData = [
       '5 Live Real Strategies',
       'Email & Chat Support',
       'Tick-by-Tick Backtesting',
+      'Advanced Analytics'
     ],
+    icon: Zap,
+    popular: true
   },
   {
     id: 3,
@@ -38,68 +55,85 @@ const mockPlansData = [
       'Dedicated Account Manager',
       '24/7 Phone Support',
       'API Access',
+      'Custom Algorithms'
     ],
+    icon: Globe
   },
 ];
 
-// This component renders a single plan card
+// --- COMPONENTS ---
+
 function PlanCard({ plan, userRole, onEdit }) {
-  const isPro = plan.name === 'Pro';
+  const isPopular = plan.popular;
+  const Icon = plan.icon || Shield;
 
   return (
     <div
-      className={`relative flex flex-col rounded-2xl border-2 ${
-        isPro ? 'border-indigo-600' : 'border-gray-700'
-      } bg-gray-800 p-6 shadow-lg`}
+      className={`relative flex flex-col rounded-2xl border transition-all duration-300 ${
+        isPopular 
+          ? 'border-cyan-500 bg-gray-800 shadow-lg shadow-cyan-900/20 scale-105 z-10' 
+          : 'border-gray-700 bg-gray-800/50 hover:border-gray-600 hover:bg-gray-800'
+      } p-6`}
     >
-      {isPro && (
-        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 transform rounded-full bg-indigo-600 px-4 py-1 text-sm font-semibold uppercase tracking-wide text-white">
-          Most Popular
-        </span>
+      {isPopular && (
+        <div className="absolute -top-4 left-1/2 -translate-x-1/2 transform">
+          <span className="bg-cyan-500 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-lg">
+            Most Popular
+          </span>
+        </div>
       )}
 
       {userRole === 'Admin' && (
         <button
           onClick={() => onEdit(plan)}
-          className="absolute right-4 top-4 text-gray-400 transition-colors hover:text-white"
+          className="absolute right-4 top-4 p-2 text-gray-500 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
+          title="Edit Plan"
         >
-          <Edit size={18} />
+          <Edit size={16} />
         </button>
       )}
 
-      <h3 className="text-2xl font-semibold text-white">{plan.name}</h3>
-      <p className="mt-2 text-4xl font-bold text-white">
-        {plan.price}
-        {plan.price !== 'Free' && plan.price !== 'Custom' && (
-          <span className="text-base font-normal text-gray-400">/mo</span>
-        )}
-      </p>
-      <p className="mt-2 min-h-[40px] text-gray-400">{plan.description}</p>
+      <div className="mb-4">
+        <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${
+          isPopular ? 'bg-cyan-500/10 text-cyan-400' : 'bg-gray-700/50 text-gray-400'
+        }`}>
+          <Icon size={24} />
+        </div>
+        <h3 className="text-xl font-bold text-white">{plan.name}</h3>
+        <div className="mt-2 flex items-baseline gap-1">
+          <span className="text-3xl font-bold text-white">{plan.price}</span>
+          {plan.price !== 'Free' && plan.price !== 'Custom' && (
+            <span className="text-gray-400 text-sm font-medium">/month</span>
+          )}
+        </div>
+        <p className="mt-2 text-sm text-gray-400 leading-relaxed h-10">{plan.description}</p>
+      </div>
 
-      <ul className="mt-6 flex-1 space-y-3">
-        {plan.features.map((feature) => (
-          <li key={feature} className="flex items-center space-x-2">
-            <Check size={18} className="text-green-500" />
-            <span className="text-gray-300">{feature}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="flex-1 border-t border-gray-700/50 pt-6 mt-2">
+        <ul className="space-y-3">
+          {plan.features.map((feature, idx) => (
+            <li key={idx} className="flex items-start gap-3 text-sm text-gray-300">
+              <CheckCircle2 size={16} className={`mt-0.5 flex-shrink-0 ${isPopular ? 'text-cyan-400' : 'text-gray-500'}`} />
+              <span>{feature}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <button
-        className={`mt-8 w-full rounded-lg px-4 py-2.5 font-semibold text-white transition-colors ${
-          isPro
-            ? 'bg-indigo-600 hover:bg-indigo-700'
-            : 'bg-gray-700 hover:bg-gray-600'
+        className={`mt-8 w-full py-3 px-4 rounded-xl font-bold text-sm transition-all active:scale-95 ${
+          isPopular
+            ? 'bg-cyan-600 hover:bg-cyan-500 text-white shadow-lg shadow-cyan-900/20'
+            : 'bg-gray-700 hover:bg-gray-600 text-white'
         }`}
       >
-        Get Started
+        {plan.price === 'Custom' ? 'Contact Sales' : 'Get Started'}
       </button>
     </div>
   );
 }
 
-// This component renders the edit form for a plan
-function EditPlanForm({ plan, onSave, onCancel, setIsSaving, isSaving }) {
+function EditPlanForm({ plan, onSave, onCancel, isSaving }) {
   const [formData, setFormData] = useState({ ...plan });
   const [newFeature, setNewFeature] = useState('');
 
@@ -131,128 +165,128 @@ function EditPlanForm({ plan, onSave, onCancel, setIsSaving, isSaving }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setIsSaving(true);
-    // Simulate API call
-    setTimeout(() => {
-      onSave(formData);
-      setIsSaving(false);
-    }, 1000);
+    onSave(formData);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75 p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-gray-700 bg-gray-900 p-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-semibold text-white">Edit Plan</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+      <div className="w-full max-w-lg rounded-2xl border border-gray-700 bg-gray-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="flex items-center justify-between p-6 border-b border-gray-700 bg-gray-800">
+          <h2 className="text-xl font-bold text-white">Edit {plan.name} Plan</h2>
           <button
             onClick={onCancel}
-            className="text-gray-400 hover:text-white"
+            className="text-gray-400 hover:text-white transition-colors"
           >
-            <X size={24} />
+            <X size={20} />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-300">
-              Plan Name
-            </label>
-            <input
-              type="text"
-              name="name"
-              id="name"
-              value={formData.name}
-              onChange={handleInputChange}
-              className="mt-1 block w-full rounded-md border-gray-600 bg-gray-800 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-            />
+        
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-gray-400 uppercase">Plan Name</label>
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleInputChange}
+                className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-gray-400 uppercase">Price</label>
+              <input
+                type="text"
+                name="price"
+                value={formData.price}
+                onChange={handleInputChange}
+                className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-500"
+              />
+            </div>
           </div>
-          <div>
-            <label htmlFor="price" className="block text-sm font-medium text-gray-300">
-              Price
-            </label>
-            <input
-              type="text"
-              name="price"
-              id="price"
-              value={formData.price}
-              onChange={handleInputChange}
-              className="mt-1 block w-full rounded-md border-gray-600 bg-gray-800 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-            />
-          </div>
-          <div>
-            <label htmlFor="description" className="block text-sm font-medium text-gray-300">
-              Description
-            </label>
+
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-gray-400 uppercase">Description</label>
             <textarea
               name="description"
-              id="description"
               rows={2}
               value={formData.description}
               onChange={handleInputChange}
-              className="mt-1 block w-full rounded-md border-gray-600 bg-gray-800 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-500"
             />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-300">Features</label>
-            <div className="mt-2 space-y-2">
+
+          <div className="space-y-3">
+            <label className="text-xs font-bold text-gray-400 uppercase flex justify-between items-center">
+              Features
+              <span className="text-[10px] bg-gray-700 px-2 py-0.5 rounded text-gray-300">{formData.features.length} items</span>
+            </label>
+            
+            <div className="space-y-2">
               {formData.features.map((feature, index) => (
-                <div key={index} className="flex items-center space-x-2">
+                <div key={index} className="flex gap-2">
                   <input
                     type="text"
                     value={feature}
                     onChange={(e) => handleFeatureChange(index, e.target.value)}
-                    className="block w-full rounded-md border-gray-600 bg-gray-800 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"
                   />
                   <button
                     type="button"
                     onClick={() => removeFeature(index)}
-                    className="rounded-md p-1.5 text-red-500 hover:bg-gray-700"
+                    className="p-2 text-gray-500 hover:text-red-400 hover:bg-gray-700 rounded-lg transition-colors"
                   >
-                    <Trash2 size={18} />
+                    <Trash2 size={16} />
                   </button>
                 </div>
               ))}
-              <div className="flex items-center space-x-2">
-                <input
-                  type="text"
-                  value={newFeature}
-                  onChange={(e) => setNewFeature(e.target.value)}
-                  placeholder="New feature"
-                  className="block w-full rounded-md border-gray-600 bg-gray-800 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                />
-                <button
-                  type="button"
-                  onClick={addFeature}
-                  className="rounded-md p-1.5 text-green-500 hover:bg-gray-700"
-                >
-                  <Plus size={18} />
-                </button>
-              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <input
+                type="text"
+                value={newFeature}
+                onChange={(e) => setNewFeature(e.target.value)}
+                placeholder="Add a new feature..."
+                className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500 placeholder-gray-600"
+                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addFeature())}
+              />
+              <button
+                type="button"
+                onClick={addFeature}
+                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
+              >
+                <Plus size={18} />
+              </button>
             </div>
           </div>
-          <div className="flex justify-end space-x-3 pt-4">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="rounded-lg border border-gray-600 px-4 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="flex w-24 justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-            >
-              {isSaving ? <Loader2 size={20} className="animate-spin" /> : 'Save'}
-            </button>
-          </div>
         </form>
+
+        <div className="p-6 border-t border-gray-700 bg-gray-800 flex justify-end gap-3">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSubmit}
+            disabled={isSaving}
+            className="flex items-center gap-2 px-6 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg font-medium transition-all shadow-lg shadow-cyan-900/20 disabled:opacity-50"
+          >
+            {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+            Save Changes
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-// Main component for the Plans page
-function Plans({ userRole }) {
+// --- MAIN PAGE ---
+
+function Plans({ userRole = 'Admin' }) { // Defaulting to Admin for demo
   const [plans, setPlans] = useState(mockPlansData);
   const [editingPlan, setEditingPlan] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -266,37 +300,48 @@ function Plans({ userRole }) {
   };
 
   const handleSave = (updatedPlan) => {
-    setPlans((prevPlans) =>
-      prevPlans.map((p) => (p.id === updatedPlan.id ? updatedPlan : p))
-    );
-    setEditingPlan(null);
+    setIsSaving(true);
+    // Simulate network request
+    setTimeout(() => {
+      setPlans((prevPlans) =>
+        prevPlans.map((p) => (p.id === updatedPlan.id ? updatedPlan : p))
+      );
+      setEditingPlan(null);
+      setIsSaving(false);
+    }, 800);
   };
 
   return (
-    <div className="p-6">
-      <h1 className="mb-6 text-3xl font-semibold text-Black">
-        Pricing Plans
-      </h1>
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {plans.map((plan) => (
-          <PlanCard
-            key={plan.id}
-            plan={plan}
-            userRole={userRole}
-            onEdit={handleEdit}
-          />
-        ))}
-      </div>
+    <div className="min-h-screen bg-gray-900 text-gray-100 p-6 md:p-8 font-sans">
+      <div className="max-w-7xl mx-auto">
+        
+        <div className="text-center mb-12">
+          <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">Simple, Transparent Pricing</h1>
+          <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+            Choose the plan that fits your trading style. No hidden fees, cancel anytime.
+          </p>
+        </div>
 
-      {editingPlan && (
-        <EditPlanForm
-          plan={editingPlan}
-          onSave={handleSave}
-          onCancel={handleCancel}
-          isSaving={isSaving}
-          setIsSaving={setIsSaving}
-        />
-      )}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+          {plans.map((plan) => (
+            <PlanCard
+              key={plan.id}
+              plan={plan}
+              userRole={userRole}
+              onEdit={handleEdit}
+            />
+          ))}
+        </div>
+
+        {editingPlan && (
+          <EditPlanForm
+            plan={editingPlan}
+            onSave={handleSave}
+            onCancel={handleCancel}
+            isSaving={isSaving}
+          />
+        )}
+      </div>
     </div>
   );
 }

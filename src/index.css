@@ -1,1 +1,43 @@
 @import "tailwindcss";
+@layer components {
+    .sidebar-glow {
+        @apply flex items-center gap-3 px-4 py-3 rounded-xl
+               text-gray-300
+               transition-all duration-300 ease-out
+               relative overflow-hidden;
+    }
+
+    /* Background hover glow */
+    .sidebar-glow::before {
+        content: "";
+        @apply absolute inset-0 rounded-xl opacity-0 transition-opacity duration-300;
+        background: radial-gradient(circle at left, rgba(99, 102, 241, 0.35), transparent 70%);
+    }
+
+    .sidebar-glow:hover::before {
+        @apply opacity-100;
+    }
+
+    /* Icon styles */
+    .sidebar-glow svg {
+        @apply text-gray-400 transition-all duration-300;
+    }
+
+    .sidebar-glow:hover svg {
+        @apply text-indigo-400 scale-110;
+    }
+
+    /* Text hover */
+    .sidebar-glow:hover {
+        @apply text-white translate-x-1;
+    }
+
+    /* Active state glow (if added dynamically) */
+    .sidebar-active {
+        @apply bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 translate-x-1;
+    }
+
+    .sidebar-active svg {
+        @apply text-white;
+    }
+}
